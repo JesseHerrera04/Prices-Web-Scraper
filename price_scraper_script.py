@@ -22,12 +22,14 @@ mock_html = """
 # Parse the raw/mock html using BeautifulSoup
 soup = bs(mock_html, 'html.parser')
 
-# Search for the target element in the raw HTML (in this case, watch price) 
-target_element = soup.find("span", class_="actual-item-price")
+# Search for the target elements in the raw HTML (in this case, watch price) 
+target_price = soup.find("span", class_="actual-item-price")
+target_name = soup.find("h1", class_="item-title")
 
 # Extract the text from the target element, and check if it exists before trying to access it
-if target_element:
-    price_text = target_element.text
-    print(f"The price of the item is: {price_text}")
+if target_price and target_name:
+    price_text = target_price.text
+    name_text = target_name.text
+    print(f"Item name: {name_text} | Price: {price_text}")
 else:
-    print("Price information not found...")    
+    print("Item information not found or incomplete...")    
