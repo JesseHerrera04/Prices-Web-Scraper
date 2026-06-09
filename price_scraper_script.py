@@ -28,23 +28,38 @@ raw_html = response.text
 # Parse the raw/mock html using BeautifulSoup
 soup = bs(raw_html, 'html.parser')
 
-# Search for the target elements in the raw HTML (in this case, watch price) 
-target_price = soup.find("span", class_="textual-display bsig__price bsig__price--displayprice")
-target_name = soup.find("h3", class_="textual-display bsig__title__text")
+# Get the parent element that holds the information we want to extract (in this case, the listing card)
+listing_cards = soup.find_all("li", class_="brwrvr__item-card")
 
-# Extract the text from the target element, and check if it exists before trying to access it
-if target_price and target_name:
-    # Clean the incoming text if necessary
-    price_text = target_price.text.replace("$", "").strip()  # Remove the dollar sign and any leading/trailing whitespace
-    name_text = target_name.text.strip()  # Remove leading/trailing whitespace
+if not listing_cards:
+    print("ERROR: No listings detected. Please check URL or headers and try again later.")
+    exit() # No point in executing the program with broken or no data, so exit.
 
-    # Cast the price as a float and compare it to a threshold value (e.g. $100.00)
-    price_value = float(price_text)
-    threshold_value = 150.00
+# Loop through the listing cards and extract the price and name for each item
+for card in listing_cards:
 
-    print(f"Item name: {name_text} | Price: {price_text}")
-    # Check threshold and print out alert if item is below threshold
-    if price_value < threshold_value:
-        print(f"ALERT: The price is below the threshold of ${threshold_value}, consider purchasing!")
-else:
-    print("Item information not found or incomplete...")    
+    # Search for the target elements in the raw HTML, do validation checks first 
+    target_name = card.find("h3", class_="textual-display bsig__title__text")
+
+    # Check if actually a product (should have title). Skip otherwise
+    if not target_name:
+        continue
+    
+    # Extract price if IS a product
+    target_price = card.find("span", class_="textual-display bsig__price bsig__price--displayprice")
+
+    # Extract the text from the target element, and check if it has all required data
+    if not target_price:
+        print(f"ERROR: Found Item: {target_name.text.strip()}; but no price is available. Please check class names and try again later.")
+    else:
+        # Clean the incoming text if necessary
+        price_text = target_price.text.replace("$", "").strip()  # Remove the dollar sign and any leading/trailing whitespace
+        name_text = target_name.text.strip()  # Remove leading/trailing whitespace
+
+        # Cast the price as a float and compare it to a threshold value (e.g. $100.00)
+        price_value = float(price_text)
+        threshold_value = 150.00
+
+        # Check threshold and print out alert if item is below threshold
+        if price_value < threshold_value:
+            print(f"ALERT: Item: {name_text} | The price of: ${price_value}; is below the threshold of ${threshold_value}, consider purchasing!\n")  
