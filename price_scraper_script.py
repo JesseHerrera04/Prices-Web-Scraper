@@ -28,8 +28,17 @@ target_name = soup.find("h1", class_="item-title")
 
 # Extract the text from the target element, and check if it exists before trying to access it
 if target_price and target_name:
-    price_text = target_price.text
-    name_text = target_name.text
+    # Clean the incoming text if necessary
+    price_text = target_price.text.replace("$", "").strip()  # Remove the dollar sign and any leading/trailing whitespace
+    name_text = target_name.text.strip()  # Remove leading/trailing whitespace
+
+    # Cast the price as a float and compare it to a threshold value (e.g. $100.00)
+    price_value = float(price_text)
+    threshold_value = 150.00
+
     print(f"Item name: {name_text} | Price: {price_text}")
+    # Check threshold and print out alert if item is below threshold
+    if price_value < threshold_value:
+        print(f"ALERT: The price is below the threshold of ${threshold_value}, consider purchasing!")
 else:
     print("Item information not found or incomplete...")    
