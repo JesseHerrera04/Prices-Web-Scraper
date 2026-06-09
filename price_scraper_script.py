@@ -26,7 +26,7 @@ soup = bs(mock_html, 'html.parser')
 target_element = soup.find("span", class_="actual-item-price")
 
 # Extract the text from the target element, and check if it exists before trying to access it
-if target_element != None:
+if target_element:
     price_text = target_element.text
     print(f"The price of the item is: {price_text}")
 else:
