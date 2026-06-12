@@ -3,6 +3,7 @@ from bs4 import BeautifulSoup as bs
 import time
 import random
 import json
+import sys
 
 '''
 This function performs a scrape of a single ebay page and returns a list of the products
@@ -70,14 +71,16 @@ def webpage_scrape(url: str, custom_headers: dict, price_threshold: float):
 
 if __name__ == "__main__":
     # Scrape multiple pages of ebay listings
-    # Get user input for number of pages to scrape
-    while True:
-        page_nums = input("Enter Number of Pages to Scrape: ")
-        if page_nums.isdigit():
-            page_nums = int(page_nums)
-            break
-        else:
-            print("Invalid input. Please enter a positive integer.")
+    # Get command line argument for number of pages to scrape
+    page_nums = 1 # Default
+
+    # Check argument for number of pages
+    if len(sys.argv) > 1:
+        try:
+            page_nums = int(sys.argv[1])
+        except ValueError:
+            page_nums = 1;    
+
 
     # Create a list to hold all scraped data for export
     export_data = []
