@@ -1,6 +1,7 @@
 import requests
 from bs4 import BeautifulSoup as bs
 import time
+import random
 
 '''
 This function performs a scrape of a single ebay page and returns product data 
@@ -49,15 +50,24 @@ def webpage_scrape(url: str, custom_headers: dict, price_threshold: float):
 
             # Check threshold and print out alert if item is below threshold
             if price_value < price_threshold:
-                print(f"ALERT: Item: {name_text} | The price of: ${price_value}; is below the threshold of ${price_threshold}, consider purchasing!")  
-
-            # Print separator line
-        print("------------------------------------------------------------------------------------------------------\n")    
+                print(f"ALERT: Item: {name_text} | The price of: ${price_value}; is below the threshold of ${price_threshold}, consider purchasing!") 
+                # Print separator line
+                print("------------------------------------------------------------------------------------------------------\n")    
+ 
 
 
 if __name__ == "__main__":
     # Scrape multiple pages of ebay listings
-    page_nums = int(input("Enter the number of pages to scrape: "))
+    # Get user input for number of pages to scrape
+    while True:
+        page_nums = input("Enter Number of Pages to Scrape: ")
+        if page_nums.isdigit():
+            page_nums = int(page_nums)
+            break
+        else:
+            print("Invalid input. Please enter a positive integer.")
+
+
 
     # Set the url for the products
     url = "https://www.ebay.com/b/Coach-Wristwatches-with-Chronograph/31387/bn_7113489439"
@@ -77,5 +87,8 @@ if __name__ == "__main__":
             webpage_scrape(f"{url}", custom_headers, 100.00)
 
         # Wait a few seconds to prevent 429 error or accidental server overload
-        time.sleep(5)
+        print("Cooldown, please wait...\n")
+        time.sleep(random.uniform(3,8))
+
+    print("\n\nScraping completed. Goodbye! :)")        
 
