@@ -4,12 +4,14 @@ import time
 import random
 
 '''
-This function performs a scrape of a single ebay page and returns product data 
+This function performs a scrape of a single ebay page and returns a list of the products
 '''
 def webpage_scrape(url: str, custom_headers: dict, price_threshold: float):
+    # Create a list to hold all the listings data
+    listing_items = []
+
     # Fetch the webpage content in HTML format via HTTP GET Request
     # Use headers=custom_headers to include the custom headers in the request
-    # Note: The URL used here is just an example and may not correspond to an actual listing. You may need to update it to a valid eBay listing for testing.
     response = requests.get(url, headers=custom_headers)
     raw_html = response.text
 
@@ -36,23 +38,32 @@ def webpage_scrape(url: str, custom_headers: dict, price_threshold: float):
         # Extract price if IS a product
         target_price = card.find("span", class_="textual-display bsig__price bsig__price--displayprice")
 
+        # Get the link for the listing
+        target_link = card.find("a", class_="brwrvr__item-card__image-link")
+
         # Extract the text from the target element, and check if it has all required data
         if not target_price:
-            print(f"ERROR: Found Item: {target_name.text.strip()}; but no price is available. Please check class names and try again later.")
+            print(f"ERROR: Found Item: {target_name.text.strip()}; but no price is available. Please check class name(s) and try again later.")
+        elif not target_link:
+            print(f"ERROR: Found item: {target_name.text.strip()}; but no link is available. Please check class name(s) and try again later.")   
         else:
             # Clean the incoming text if necessary
             # Get the first price (lowest), remove the dollar sign, hyphen, commas, and any leading/trailing whitespace
             price_text = target_price.text.replace("to", "-").split("-")[0].replace("$", "").replace(",", "").strip()
             name_text = target_name.text.strip()  # Remove leading/trailing whitespace
+            link_href = target_link.get("href") # Get the actual href data
 
             # Cast the price as a float and compare it to a threshold value (e.g. $100.00)
             price_value = float(price_text)
 
-            # Check threshold and print out alert if item is below threshold
+            # Check threshold and save any item below the threshold
             if price_value < price_threshold:
-                print(f"ALERT: Item: {name_text} | The price of: ${price_value}; is below the threshold of ${price_threshold}, consider purchasing!") 
-                # Print separator line
-                print("------------------------------------------------------------------------------------------------------\n")    
+                item_dict = {"name": name_text, "price": price_value, "link": link_href}
+                listing_items.append(item_dict) # Add listing to list 
+
+    # Return the entire list of listings
+    return listing_items
+                
  
 
 
@@ -67,9 +78,11 @@ if __name__ == "__main__":
         else:
             print("Invalid input. Please enter a positive integer.")
 
-
+    # Create a list to hold all scraped data for export
+    export_data = []
 
     # Set the url for the products
+    # Note: The URL used here is just an example and may not correspond to an actual listing. You may need to update it to a valid eBay listing for testing.
     url = "https://www.ebay.com/b/Coach-Wristwatches-with-Chronograph/31387/bn_7113489439"
 
     # Set the headers to be able to bypass site security
@@ -82,13 +95,16 @@ if __name__ == "__main__":
         print("###########################################################################################\n")
         print(f"Now scraping page: {page_num}\n\n")
         if page_num > 1:
-            webpage_scrape(f"{url}?_pgn={page_num}&rt=nc", custom_headers, 100.00)
+            scraped_data = webpage_scrape(f"{url}?_pgn={page_num}&rt=nc", custom_headers, 100.00)
         else:
-            webpage_scrape(f"{url}", custom_headers, 100.00)
+            scraped_data = webpage_scrape(f"{url}", custom_headers, 100.00)
 
         # Wait a few seconds to prevent 429 error or accidental server overload
         print("Cooldown, please wait...\n")
         time.sleep(random.uniform(3,8))
+
+        # Add data to export data
+        export_data.append(scraped_data)
 
     print("\n\nScraping completed. Goodbye! :)")        
 
