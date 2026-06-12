@@ -53,7 +53,8 @@ for card in listing_cards:
         print(f"ERROR: Found Item: {target_name.text.strip()}; but no price is available. Please check class names and try again later.")
     else:
         # Clean the incoming text if necessary
-        price_text = target_price.text.replace("$", "").strip()  # Remove the dollar sign and any leading/trailing whitespace
+        # Get the first price (lowest), remove the dollar sign, hyphen, commas, and any leading/trailing whitespace
+        price_text = target_price.text.replace("to", "-").split("-")[0].replace("$", "").replace(",", "").strip()
         name_text = target_name.text.strip()  # Remove leading/trailing whitespace
 
         # Cast the price as a float and compare it to a threshold value (e.g. $100.00)
