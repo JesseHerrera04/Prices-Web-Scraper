@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup as bs
 import time
 import random
+import csv
 
 '''
 This function performs a scrape of a single ebay page and returns a list of the products
@@ -85,10 +86,14 @@ if __name__ == "__main__":
     # Note: The URL used here is just an example and may not correspond to an actual listing. You may need to update it to a valid eBay listing for testing.
     url = "https://www.ebay.com/b/Coach-Wristwatches-with-Chronograph/31387/bn_7113489439"
 
-    # Set the headers to be able to bypass site security
+    # Set the HTTP headers to be able to bypass site security
     custom_headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
     }
+
+    # Set the headers for the CSV Columns
+    csv_headers = ["name", "price", "link"]
+
 
     # Loop through each page in the specified range
     for page_num in range(1, page_nums + 1):
@@ -104,7 +109,16 @@ if __name__ == "__main__":
         time.sleep(random.uniform(3,8))
 
         # Add data to export data
-        export_data.append(scraped_data)
+        export_data.extend(scraped_data)
 
-    print("\n\nScraping completed. Goodbye! :)")        
+    print("\n\nScraping completed. Now exporting to file...\n\n") 
+
+    # Write headers to csv document
+    with open("ebay_price_watchlist_data.csv", "w", newline="", encoding="utf-8") as csv_file:
+        csv_writer = csv.DictWriter(csv_file, fieldnames=csv_headers) # Create writer and set headers
+        csv_writer.writeheader() # Write headers to csv top row
+        csv_writer.writerows(export_data) # Write all the scraped data to the file row-by-row
+
+    print(f"All product listing data exported to 'ebay_price_watchlist_data.csv'. Goodbye :)")
+      
 
